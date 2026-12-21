@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { missions } from '../data/missions';
+
+// 進行中的在上面；已完成的照完成日期，新的在上面
+const isDone = (m: (typeof missions)[number]) => Boolean(m.done);
+const doneDate = (m: (typeof missions)[number]) => (typeof m.done === 'string' ? m.done : '');
+
+const ongoing = missions.filter((m) => !isDone(m));
+const done = missions
+  .filter(isDone)
+  .sort((a, b) => doneDate(b).localeCompare(doneDate(a)));
+const total = missions.length;
+---
+
+<Base title="Missions" description="長期在做的事">
+  <h1>Missions</h1>
+  <p class="muted">{done.length}/{total} done</p>
+
+  <ul class="list missions">
+    {[...ongoing, ...done].map((m) => (
+      <li class:list={{ done: isDone(m) }}>
+        <span class="box">{isDone(m) ? '[x]' : '[ ]'}</span>
+        <div>
+          {m.href
+            ? <a href={m.href} target="_blank" rel="noopener" class="name">{m.name}</a>
+            : <span class="name">{m.name}</span>}
+          {doneDate(m) && <span class="when"> · 完成於 {doneDate(m)}</span>}
+          {m.description && <p class="desc">{m.description}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .box { flex: none; color: var(--muted); }
+  span.name { color: var(--accent); }
+  .when { color: var(--muted); }
+  .desc { margin: 0; color: var(--muted); }
+
+  /* 已完成的整列變灰 */
+  li.done .box { color: var(--accent); }
+  li.done .name { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+</style>

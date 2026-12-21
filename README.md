@@ -18,7 +18,7 @@
 | 寫文章 / writeup | 在 `src/content/blog/` 新增 `.md` 檔（參考 `hello-world.md`） |
 | Events（近況） | 在 `src/content/events/` 新增 `.md` 檔（參考裡面的範例） |
 | 首頁 Timeline | `src/data/timeline.ts` |
-| Projects 頁 | `src/data/projects.ts` |
+| Missions（長期在做的事） | `src/data/missions.ts`，完成了就加上 `done: '完成日期'` |
 | 顏色、字體 | `src/styles/global.css` 最上面的變數 |
 
 ## 字體授權

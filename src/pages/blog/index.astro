@@ -10,7 +10,6 @@ const { counts, sorted } = countTags(posts);
 
 <Base title="Blog" description="文章與 CTF writeups">
   <h1>Blog</h1>
-  <p class="muted">文章與 CTF writeups</p>
 
   {sorted.length > 0 && (
     <p class="all-tags"><Tags tags={sorted} counts={counts} /></p>

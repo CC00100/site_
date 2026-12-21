@@ -4,7 +4,8 @@ import Base from '../layouts/Base.astro';
 import { fmtDate } from '../lib/posts';
 
 const events = (await getCollection('events', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  // 照日期排，新的在上面；同一天的照檔名排（檔名排後面的在上面）
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
 
 const rendered = await Promise.all(
   events.map(async (e) => ({ entry: e, Content: (await render(e)).Content })),
@@ -13,7 +14,6 @@ const rendered = await Promise.all(
 
 <Base title="Events" description="最近在做的事">
   <h1>Events</h1>
-  <p class="muted">最近在做的事</p>
 
   <ul class="events">
     {rendered.map(({ entry, Content }) => (
