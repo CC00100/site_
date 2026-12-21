@@ -1,0 +1,10 @@
+// Cloudflare 部署設定：把 build 好的 dist/ 當成靜態網站上傳
+{
+  // 要和 Cloudflare 後台的 Worker 名稱一樣
+  "name": "site",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
