@@ -15,8 +15,8 @@ const { posts, showTags = true } = Astro.props;
     <li>
       <span class="date">{fmtDate(post.data.date)}</span>
       <span class="entry">
-        <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-        {showTags && <Tags tags={post.data.tags} />}
+        <a href={`/blog/${post.id}/`} class="row-link">{post.data.title}</a>
+        {showTags && <span class="tags-wrap"><Tags tags={post.data.tags} /></span>}
       </span>
     </li>
   ))}
@@ -24,4 +24,8 @@ const { posts, showTags = true } = Astro.props;
 
 <style>
   .entry { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+  /* 整列都可以點：標題連結撐滿整列，標籤疊在上面仍可單獨點 */
+  li { position: relative; }
+  .row-link::after { content: ''; position: absolute; inset: 0; }
+  .tags-wrap { position: relative; z-index: 1; }
 </style>

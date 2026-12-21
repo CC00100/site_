@@ -17,7 +17,7 @@ const rendered = await Promise.all(
 
   <ul class="events">
     {rendered.map(({ entry, Content }) => (
-      <li id={entry.id}>
+      <li id={entry.id} class="hl-row">
         <div class="head">
           <span class="date">{fmtDate(entry.data.date)}</span>
           {entry.data.title && <span class="title">{entry.data.title}</span>}

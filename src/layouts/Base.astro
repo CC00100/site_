@@ -40,6 +40,10 @@ const isActive = (href: string) =>
       <slot />
     </main>
 
+    <script>
+      import '../scripts/cursor';
+    </script>
+
     <footer class="container site-footer muted">
       <span>© {new Date().getFullYear()} {SITE.name}</span>
       <a href="/credits/" class="credits">credits</a>

@@ -122,6 +122,65 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
   font-size: 16px;
 }
 
+/* ===== 滑鼠互動 ===== */
+
+/* DOS 方塊游標（由 src/scripts/cursor.ts 產生） */
+html.dos-cursor, html.dos-cursor * { cursor: none !important; }
+
+.dos-cursor-block,
+.dos-cursor-trail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 9999;
+}
+.dos-cursor-block {
+  background: #ffffff;
+  mix-blend-mode: difference; /* 蓋到的字會反白，像 DOS 的滑鼠 */
+}
+.dos-cursor-block.down {
+  background: transparent;
+  outline: 1px solid #ffffff;
+  outline-offset: -1px;
+}
+.dos-cursor-trail {
+  background: var(--muted);
+  animation: dos-trail linear forwards;
+}
+@keyframes dos-trail {
+  from { opacity: 0.45; }
+  to   { opacity: 0; }
+}
+
+/* 滑過列表時整列反白（像 DOS 選單被選中） */
+.list li,
+.hl-row {
+  margin-left: -0.5rem;
+  margin-right: -0.5rem;
+  padding-left: 0.5rem !important;
+  padding-right: 0.5rem !important;
+}
+@media (hover: hover) {
+  .list li:hover,
+  .hl-row:hover {
+    background: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .list li:hover *,
+  .hl-row:hover * {
+    color: var(--bg) !important;
+    text-decoration-color: var(--bg) !important;
+  }
+  .list li:hover code,
+  .hl-row:hover code {
+    background: transparent;
+    border-color: var(--bg);
+  }
+}
+
 @media (max-width: 520px) {
   .list li { flex-direction: column; gap: 0.1rem; }
   .list .date { width: auto; }
