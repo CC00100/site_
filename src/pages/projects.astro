@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { projects } from '../data/projects';
+---
+
+<Base title="Projects" description="做過的專案與工具">
+  <h1>Projects</h1>
+  <p class="muted">做過的專案與工具</p>
+
+  <ul class="list">
+    {projects.map((p) => (
+      <li class="project">
+        <div>
+          {p.href
+            ? <a href={p.href} target="_blank" rel="noopener" class="name">{p.name}</a>
+            : <span class="name">{p.name}</span>}
+          <p class="desc">{p.description}</p>
+          <span class="tags">{p.tags.map((t) => <span class="tag">{t}</span>)}</span>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .project { padding: 1rem 0 !important; }
+  span.name { color: var(--accent); }
+  .desc { margin: 0.25rem 0 0.5rem; color: var(--muted); }
+</style>

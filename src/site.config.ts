@@ -1,0 +1,19 @@
+// 網站的基本資料都在這裡改
+export const SITE = {
+  name: 'CC',
+  title: 'CC',
+  description: 'CC 的個人網站',
+  // 自我介紹（想好再改）
+  bio: '這裡之後放自我介紹。',
+  links: [
+    { label: 'GitHub', href: 'https://github.com/cc00100' },
+    // { label: 'Email', href: 'mailto:you@example.com' },
+  ],
+};
+
+export const NAV = [
+  { label: 'About', href: '/' },
+  { label: 'Blog', href: '/blog/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'CTF', href: '/ctf/' },
+];

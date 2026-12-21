@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+import { SITE, NAV } from '../site.config';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
+const path = Astro.url.pathname;
+
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href);
+---
+
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body>
+    <header class="container site-header">
+      <a href="/" class="logo mono">{SITE.name}</a>
+      <nav>
+        {NAV.map((item) => (
+          <a href={item.href} class:list={{ active: isActive(item.href) }}>{item.label}</a>
+        ))}
+      </nav>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="container site-footer muted">
+      <span>© {new Date().getFullYear()} {SITE.name}</span>
+      <span>
+        Font: <a href="https://int10h.org/oldschool-pc-fonts/" target="_blank" rel="noopener">IBM VGA 8x16 by VileR</a>,
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+      </span>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+  }
+  .logo { color: var(--accent); text-decoration: none; }
+  .logo::before { content: 'C:\\>'; color: var(--muted); }
+  .logo::after { content: '_'; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .logo::after { animation: none; } }
+  nav { display: flex; gap: 1.5rem; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover, nav a.active { color: var(--accent); }
+
+  main { min-height: 60vh; }
+
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 4rem;
+    padding-bottom: 2rem;
+  }
+</style>

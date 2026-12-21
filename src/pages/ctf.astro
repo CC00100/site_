@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { ctfs } from '../data/ctf';
+---
+
+<Base title="CTF" description="參加過的 CTF 與經歷">
+  <h1>CTF</h1>
+  <p class="muted">參加過的比賽與經歷</p>
+
+  <ul class="list">
+    {ctfs.map((c) => (
+      <li>
+        <span class="date">{c.date}</span>
+        <div>
+          <span class="name">{c.name}</span>
+          <span class="muted"> · {c.team} · {c.result}</span>
+          {c.note && <p class="note muted">{c.note}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .name { color: var(--accent); }
+  .note { margin: 0.15rem 0 0; }
+</style>
