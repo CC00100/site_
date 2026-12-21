@@ -13,7 +13,7 @@ const years = [...new Set(items.map((i) => i.date.slice(0, 4)))];
       <ul>
         {items.filter((i) => i.date.startsWith(year)).map((i) => (
           <li>
-            <span class="month">{i.date.length > 4 ? i.date.slice(5, 7) : '--'}</span>
+            <span class="month">{i.date.length > 4 ? i.date.slice(5) : '--'}</span>
             <div>
               <span class="title">{i.title}</span>
               {i.note && <p class="note">{i.note}</p>}
@@ -52,7 +52,7 @@ const years = [...new Set(items.map((i) => i.date.slice(0, 4)))];
     height: 7px;
     background: var(--muted);
   }
-  .month { flex: none; color: var(--muted); }
+  .month { flex: none; min-width: 5ch; color: var(--muted); }
   .title { color: var(--accent); }
   .note { margin: 0; color: var(--muted); }
 </style>
