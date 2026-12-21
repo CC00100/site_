@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Tags from './Tags.astro';
+import { fmtDate } from '../lib/posts';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+  showTags?: boolean;
+}
+const { posts, showTags = true } = Astro.props;
+---
+
+<ul class="list">
+  {posts.map((post) => (
+    <li>
+      <span class="date">{fmtDate(post.data.date)}</span>
+      <span class="entry">
+        <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+        {showTags && <Tags tags={post.data.tags} />}
+      </span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .entry { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+</style>

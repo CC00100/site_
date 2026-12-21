@@ -122,16 +122,6 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
   font-size: 16px;
 }
 
-.tags { display: inline-flex; flex-wrap: wrap; gap: 0.4rem; }
-.tag {
-  font-family: var(--font-mono);
-  font-size: 16px;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 0;
-  padding: 0 0.4rem;
-}
-
 @media (max-width: 520px) {
   .list li { flex-direction: column; gap: 0.1rem; }
   .list .date { width: auto; }
