@@ -3,6 +3,9 @@ export const SITE = {
   name: 'CC',
   title: 'CC',
   description: 'CC 的個人網站',
+  // 顯示在首頁名字下面的身分 / 標籤。每一個用 '單引號' 包起來，中間用逗號隔開
+  // 不想顯示就寫成 identities: [],
+  identities: ['DaanCyberSecurityClubLeader', 'CTF player', 'Music lover'],
   // 自我介紹（想好再改）
   bio: '這裡之後放自我介紹。',
   links: [
@@ -16,4 +19,5 @@ export const NAV = [
   { label: 'Events', href: '/events/' },
   { label: 'Blog', href: '/blog/' },
   { label: 'Missions', href: '/missions/' },
+  { label: 'Friends', href: '/friends/' },
 ];

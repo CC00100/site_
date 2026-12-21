@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+import { friends } from '../data/friends';
+
+const siteUrl = (Astro.site?.href ?? Astro.url.origin + '/').replace(/\/$/, '');
+const myButton = `${siteUrl}/88x31.svg`;
+const snippet = `<a href="${siteUrl}"><img src="${myButton}" width="88" height="31" alt="${SITE.name}"></a>`;
+---
+
+<Base title="Friends" description="友站">
+  <h1>Friends</h1>
+
+  <ul class="buttons">
+    {friends.map((f) => (
+      <li>
+        <a href={f.url} target="_blank" rel="noopener" title={f.note ? `${f.name} — ${f.note}` : f.name}>
+          {f.button
+            ? <img src={f.button} width="88" height="31" alt={f.name} loading="lazy" />
+            : <span class="text-button">{f.name}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <h2>Link me</h2>
+  <p class="me">
+    <img src="/88x31.svg" width="88" height="31" alt={SITE.name} />
+  </p>
+  <pre class="snippet"><code>{snippet}</code></pre>
+  <p class="muted"><a href="/88x31.svg" download="cc-88x31.svg">下載按鈕圖</a></p>
+</Base>
+
+<style>
+  .buttons {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .buttons a { display: block; line-height: 0; text-decoration: none; }
+  .buttons img,
+  .text-button,
+  .me img {
+    width: 88px;
+    height: 31px;
+    display: block;
+  }
+  /* 點陣圖（gif/png）放大時保持像素銳利；SVG 是向量的，不用這個，否則會糊 */
+  .buttons img:not([src$='.svg']) { image-rendering: pixelated; }
+  .buttons a:hover img,
+  .buttons a:hover .text-button {
+    outline: 1px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* 沒有按鈕圖的朋友：用名字做成 88x31 文字按鈕 */
+  .text-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 0 4px;
+    background: var(--bg-soft);
+    border: 1px solid var(--muted);
+    color: var(--accent);
+    line-height: 1;
+    box-sizing: border-box;
+  }
+
+  .me { margin: 0 0 0.75rem; line-height: 0; }
+  .snippet {
+    font-size: 16px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 0 0 0.5rem;
+  }
+</style>

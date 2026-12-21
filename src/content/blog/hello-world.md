@@ -1,28 +1,13 @@
 ---
 title: Hello World
 date: 2026-12-21
-description: 第一篇文章，順便示範 Markdown 怎麼寫。
+description: 早安這個世界
 tags: [misc]
 ---
 
-這是第一篇文章。之後要新增文章，就在 `src/content/blog/` 裡新增一個 `.md` 檔，最上面照這篇的格式寫 `title`、`date`。
+其實也不知道要寫什麼 但終於架了個網站還是很興奮吧(?
 
-## 程式碼
 
-```python
-from pwn import *
+感覺又過了一年時間怎麼這麼快 有點懷疑自己到底做甚麼 但不管怎麼說 過去的事情不能改變 要繼續努力(希望吧
 
-r = remote('chal.example.com', 1337)
-r.sendline(b'A' * 0x28 + p64(0xdeadbeef))
-r.interactive()
-```
 
-## 其他語法
-
-- 清單
-- **粗體**、*斜體*、`inline code`
-- [連結](https://github.com/cc00100)
-
-> 引用
-
-不想公開的草稿，在最上面加 `draft: true` 就不會出現在網站上。

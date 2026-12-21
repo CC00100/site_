@@ -18,6 +18,8 @@
 | 寫文章 / writeup | 在 `src/content/blog/` 新增 `.md` 檔（參考 `hello-world.md`） |
 | Events（近況） | 在 `src/content/events/` 新增 `.md` 檔（參考裡面的範例） |
 | 首頁 Timeline | `src/data/timeline.ts` |
+| Friends（友站 88x31 按鈕） | `src/data/friends.ts`，按鈕圖放 `public/friends/` |
+| 自己的 88x31 按鈕 | `public/88x31.svg` |
 | Missions（長期在做的事） | `src/data/missions.ts`，完成了就加上 `done: '完成日期'` |
 | 顏色、字體 | `src/styles/global.css` 最上面的變數 |
 
