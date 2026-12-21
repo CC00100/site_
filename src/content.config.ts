@@ -14,4 +14,14 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+// 近況放在 src/content/events/ 底下，每件事一個 .md 檔，內容寫一兩句就好
+const events = defineCollection({
+  loader: glob({ base: './src/content/events', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    date: z.coerce.date(),
+    title: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { blog, events };

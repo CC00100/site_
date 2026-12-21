@@ -42,10 +42,7 @@ const isActive = (href: string) =>
 
     <footer class="container site-footer muted">
       <span>© {new Date().getFullYear()} {SITE.name}</span>
-      <span>
-        Font: <a href="https://int10h.org/oldschool-pc-fonts/" target="_blank" rel="noopener">IBM VGA 8x16 by VileR</a>,
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
-      </span>
+      <a href="/credits/" class="credits">credits</a>
     </footer>
   </body>
 </html>
@@ -70,6 +67,8 @@ const isActive = (href: string) =>
   nav a:hover, nav a.active { color: var(--accent); }
 
   main { min-height: 60vh; }
+  .credits { color: var(--muted); text-decoration: none; }
+  .credits:hover { color: var(--accent); }
 
   .site-footer {
     display: flex;

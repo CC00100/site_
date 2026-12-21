@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { fmtDate } from '../lib/posts';
+
+const events = (await getCollection('events', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const rendered = await Promise.all(
+  events.map(async (e) => ({ entry: e, Content: (await render(e)).Content })),
+);
+---
+
+<Base title="Events" description="最近在做的事">
+  <h1>Events</h1>
+  <p class="muted">最近在做的事</p>
+
+  <ul class="events">
+    {rendered.map(({ entry, Content }) => (
+      <li id={entry.id}>
+        <div class="head">
+          <span class="date">{fmtDate(entry.data.date)}</span>
+          {entry.data.title && <span class="title">{entry.data.title}</span>}
+        </div>
+        <div class="prose body">
+          <Content />
+        </div>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .events { list-style: none; margin: 0; padding: 0; }
+  .events li {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .events li:last-child { border-bottom: 0; }
+  .head { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-bottom: 0.25rem; }
+  .date { color: var(--muted); }
+  .title { color: var(--accent); }
+  .body :global(p:last-child) { margin-bottom: 0; }
+</style>
