@@ -1,58 +1,101 @@
 ---
 import { timeline } from '../data/timeline';
 
-// 新的在上面，再依年份分組
-const items = [...timeline].sort((a, b) => b.date.localeCompare(a.date));
-const years = [...new Set(items.map((i) => i.date.slice(0, 4)))];
+// 橫向時間軸：左邊舊、右邊新，事件上下交錯
+const items = [...timeline].sort((a, b) => a.date.localeCompare(b.date));
+
+// 顯示用的日期：2026-12-21 → 2026.12.21
+const label = (d: string) => d.replaceAll('-', '.');
 ---
 
-<div class="timeline">
-  {years.map((year) => (
-    <section class="year">
-      <h3 class="year-label">{year}</h3>
-      <ul>
-        {items.filter((i) => i.date.startsWith(year)).map((i) => (
-          <li>
-            <span class="month">{i.date.length > 4 ? i.date.slice(5) : '--'}</span>
-            <div>
-              <span class="title">{i.title}</span>
-              {i.note && <p class="note">{i.note}</p>}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
+<div class="tl-scroll" data-timeline>
+  <ol class="tl" style={`--cols: ${items.length + 1}`}>
+    {items.map((i, idx) => (
+      <li
+        class={idx % 2 === 0 ? 'up' : 'down'}
+        style={`grid-column: ${idx + 1} / span 2`}
+      >
+        <span class="date">{label(i.date)}</span>
+        <span class="title">{i.title}</span>
+        {i.note && <span class="note">{i.note}</span>}
+      </li>
+    ))}
+  </ol>
 </div>
 
-<style>
-  .year { margin-bottom: 1.5rem; }
-  .year-label { margin: 0 0 0.5rem; }
-  .year-label::before { content: none; }
+<script>
+  // 事件太多需要橫向捲動時，一開始先捲到最右邊（最新的）
+  document.querySelectorAll<HTMLElement>('[data-timeline]').forEach((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+</script>
 
-  ul {
-    list-style: none;
-    margin: 0 0 0 0.25rem;
-    padding: 0 0 0 1rem;
-    border-left: 1px solid var(--border);
+<style>
+  .tl-scroll {
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
   }
+
+  .tl {
+    --col: 128px;   /* 每格寬度，事件框寬 = 2 格 */
+    --gap: 24px;    /* 中間時間線那一列的高度 */
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    width: max-content;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--col));
+    grid-template-rows: auto var(--gap) auto;
+    position: relative;
+  }
+
+  /* 中間那條橫線 */
+  .tl::before {
+    content: '';
+    grid-row: 2;
+    grid-column: 1 / -1;
+    align-self: center;
+    height: 1px;
+    background: var(--border);
+  }
+
   li {
     position: relative;
     display: flex;
-    gap: 1rem;
-    padding: 0.25rem 0;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 8px;
   }
-  /* 時間軸上的點 */
+  li.up   { grid-row: 1; justify-content: flex-end; padding-bottom: 12px; }
+  li.down { grid-row: 3; justify-content: flex-start; padding-top: 12px; }
+
+  /* 連到時間線的短直線 */
+  li::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 1px;
+    height: 24px;
+    background: var(--border);
+  }
+  li.up::after   { bottom: -12px; }
+  li.down::after { top: -12px; }
+
+  /* 時間線上的點 */
   li::before {
     content: '';
     position: absolute;
-    left: calc(-1rem - 4px);
-    top: 12px;
+    left: calc(50% - 3px);
     width: 7px;
     height: 7px;
     background: var(--muted);
+    z-index: 1;
   }
-  .month { flex: none; min-width: 5ch; color: var(--muted); }
+  li.up::before   { bottom: calc(-12px - 3px); }
+  li.down::before { top: calc(-12px - 3px); }
+
+  .date  { color: var(--muted); }
   .title { color: var(--accent); }
-  .note { margin: 0; color: var(--muted); }
+  .note  { color: var(--muted); }
 </style>
