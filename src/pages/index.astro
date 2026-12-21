@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config';
+import Timeline from '../components/Timeline.astro';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
@@ -16,6 +17,9 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
   <p class="links">
     {SITE.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
   </p>
+
+  <h2>Timeline</h2>
+  <Timeline />
 
   <h2>最近文章</h2>
   <ul class="list">

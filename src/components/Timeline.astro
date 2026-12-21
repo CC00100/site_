@@ -1,0 +1,58 @@
+---
+import { timeline } from '../data/timeline';
+
+// 新的在上面，再依年份分組
+const items = [...timeline].sort((a, b) => b.date.localeCompare(a.date));
+const years = [...new Set(items.map((i) => i.date.slice(0, 4)))];
+---
+
+<div class="timeline">
+  {years.map((year) => (
+    <section class="year">
+      <h3 class="year-label">{year}</h3>
+      <ul>
+        {items.filter((i) => i.date.startsWith(year)).map((i) => (
+          <li>
+            <span class="month">{i.date.length > 4 ? i.date.slice(5, 7) : '--'}</span>
+            <div>
+              <span class="title">{i.title}</span>
+              {i.note && <p class="note">{i.note}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .year { margin-bottom: 1.5rem; }
+  .year-label { margin: 0 0 0.5rem; }
+  .year-label::before { content: none; }
+
+  ul {
+    list-style: none;
+    margin: 0 0 0 0.25rem;
+    padding: 0 0 0 1rem;
+    border-left: 1px solid var(--border);
+  }
+  li {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    padding: 0.25rem 0;
+  }
+  /* 時間軸上的點 */
+  li::before {
+    content: '';
+    position: absolute;
+    left: calc(-1rem - 4px);
+    top: 12px;
+    width: 7px;
+    height: 7px;
+    background: var(--muted);
+  }
+  .month { flex: none; color: var(--muted); }
+  .title { color: var(--accent); }
+  .note { margin: 0; color: var(--muted); }
+</style>
