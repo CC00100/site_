@@ -17,7 +17,6 @@
 | 名字、自我介紹、連結、導覽列 | `src/site.config.ts` |
 | 寫文章 / writeup | 在 `src/content/blog/` 新增 `.md` 檔（參考 `hello-world.md`） |
 | Projects 頁 | `src/data/projects.ts` |
-| CTF 頁 | `src/data/ctf.ts` |
 | 顏色、字體 | `src/styles/global.css` 最上面的變數 |
 
 ## 字體授權
