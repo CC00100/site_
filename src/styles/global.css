@@ -213,12 +213,6 @@ html.dos-cursor, html.dos-cursor * { cursor: none !important; }
     border-color: var(--bg);
   }
 }
-/* Friends 的按鈕被方向鍵選到：加外框 */
-.buttons li.kb-selected img,
-.buttons li.kb-selected .text-button {
-  outline: 1px solid var(--accent);
-  outline-offset: 1px;
-}
 
 @media (max-width: 520px) {
   .list li { flex-direction: column; gap: 0.1rem; }

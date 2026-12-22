@@ -8,8 +8,10 @@
 //   - 大小寫不同（Abc.GIF）。Windows 不分大小寫，但 Cloudflare 會分，上線後就壞了
 //   - 副檔名寫錯或沒寫（Windows 預設隱藏副檔名，常常其實是 .png 卻寫成 .gif）
 //   - 圖片放在 public/ 裡的別的資料夾
-import { readdirSync, statSync } from 'node:fs';
+//   - 放的是頭貼（正方形）而不是 88x31 按鈕：見最下面的 buttonShape
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { imageMetadata } from 'astro/assets/utils';
 
 const ROOT = process.cwd();
 const PUBLIC_DIR = join(ROOT, 'public');
@@ -17,7 +19,10 @@ const PUBLIC_DIR = join(ROOT, 'public');
 const SKIP = new Set(['node_modules', 'dist', '.git', '.astro', '.wrangler', '.vscode']);
 const IMAGE_EXT = /(\.(gif|png|jpe?g|webp|avif|svg|bmp|ico))+$/i;
 
-export type ButtonResult = { src: string; problem?: undefined } | { src?: undefined; problem: string };
+// src：網頁上用的圖片網址；file：自己的圖片在硬碟上的位置（別人網站上的圖沒有）
+export type ButtonResult =
+  | { src: string; file?: string; problem?: undefined }
+  | { src?: undefined; file?: undefined; problem: string };
 
 const toPosix = (p: string) => p.split(sep).join('/');
 // 檔名的每一段都編碼，中文或空白檔名也能用
@@ -91,11 +96,11 @@ export function resolveButton(raw: string): ButtonResult {
   rel = rel.replace(/^\.?\/+/, '').replace(/^public\//i, '');
 
   const found = findPath(rel);
-  if (found) return { src: toUrl(found) };
+  if (found) return { src: toUrl(found), file: join(PUBLIC_DIR, found) };
 
   const name = rel.split('/').pop() || rel;
   const inPublic = findByName(PUBLIC_DIR, name);
-  if (inPublic.length > 0) return { src: toUrl(toPosix(relative(PUBLIC_DIR, inPublic[0]))) };
+  if (inPublic.length > 0) return { src: toUrl(toPosix(relative(PUBLIC_DIR, inPublic[0]))), file: inPublic[0] };
 
   const elsewhere = findByName(ROOT, name, true);
   if (elsewhere.length > 0) {
@@ -106,4 +111,35 @@ export function resolveButton(raw: string): ButtonResult {
   return {
     problem: `找不到圖片「${raw}」，請確認圖片有放進 public/friends/（不是電腦的下載資料夾）`,
   };
+}
+
+// 圖片是扁長的 88x31 按鈕，還是頭貼？
+// 頭貼塞進 88x31 會被壓扁，所以 build 的時候先量圖片大小：
+// 寬不到高的 2 倍（88x31 是 2.8 倍）就當成頭貼，做成「左邊頭貼、右邊名字」的按鈕。
+// 量不到的話（例如對方網站剛好連不上），就照一般按鈕顯示，下次 build 會再量一次。
+export type Shape = 'button' | 'avatar';
+const shapes = new Map<string, Promise<Shape>>(); // 同一張圖只量一次
+
+export function buttonShape(img: { src: string; file?: string }): Promise<Shape> {
+  const key = img.file ?? img.src;
+  let shape = shapes.get(key);
+  if (!shape) {
+    shape = measure(img).then(
+      ({ width, height }): Shape => (width < height * 2 ? 'avatar' : 'button'),
+      (err): Shape => {
+        console.warn(`[friends] 量不到圖片大小，先當成 88x31 按鈕：${img.src}（${err?.message ?? err}）`);
+        shapes.delete(key);
+        return 'button';
+      },
+    );
+    shapes.set(key, shape);
+  }
+  return shape;
+}
+
+async function measure(img: { src: string; file?: string }) {
+  if (img.file) return imageMetadata(readFileSync(img.file), img.file);
+  const res = await fetch(img.src, { signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return imageMetadata(new Uint8Array(await res.arrayBuffer()), img.src);
 }

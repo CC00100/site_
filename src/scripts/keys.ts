@@ -5,7 +5,7 @@
 //   Esc    取消選取
 
 // 可以被選取的「列」
-const ROW_SELECTOR = 'main .list li, main .hl-row, main .buttons li';
+const ROW_SELECTOR = 'main .list li, main .hl-row';
 const SELECTED = 'kb-selected';
 
 let index = -1;

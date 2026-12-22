@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config';
 import { friends } from '../data/friends';
-import { resolveButton } from '../lib/friend-buttons';
+import { buttonShape, resolveButton } from '../lib/friend-buttons';
 
 const siteUrl = (Astro.site?.href ?? Astro.url.origin + '/').replace(/\/$/, '');
 const myButton = `${siteUrl}/88x31.svg`;
@@ -10,35 +10,56 @@ const snippet = `<a href="${siteUrl}"><img src="${myButton}" width="88" height="
 
 // 整理每個友站的按鈕圖（各種寫法都接受，細節見 src/lib/friend-buttons.ts）
 // 圖片有問題的話，先用文字按鈕代替，並記下原因
+// shape：'button' = 一般的 88x31 按鈕圖；'avatar' = 頭貼，做成「頭貼＋名字」的按鈕
 const problems: string[] = [];
-const items = friends.map((f) => {
-  if (!f.button) return { ...f, src: undefined };
-  const r = resolveButton(f.button);
-  if (r.problem) {
-    problems.push(`${f.name}：${r.problem}`);
-    console.warn(`[friends] ${f.name}：${r.problem}`);
-  }
-  return { ...f, src: r.src };
-});
+const items = await Promise.all(
+  friends.map(async (f) => {
+    if (!f.button) return { ...f, src: undefined, shape: undefined };
+    const r = resolveButton(f.button);
+    if (r.problem !== undefined) {
+      problems.push(`${f.name}：${r.problem}`);
+      console.warn(`[friends] ${f.name}：${r.problem}`);
+      return { ...f, src: undefined, shape: undefined };
+    }
+    return { ...f, src: r.src, shape: await buttonShape(r) };
+  }),
+);
 
 // 問題清單只在自己電腦預覽（npm run dev）時顯示在頁面上，上線的網站不會出現
 const showProblems = import.meta.env.DEV && problems.length > 0;
 
 // 圖片載入失敗時（例如別人網站上的圖被刪了、網址打錯）換成文字按鈕，不要顯示破圖
 const onImgError =
-  "var s=document.createElement('span');s.className='text-button';s.textContent=this.alt;this.replaceWith(s)";
+  "var s=document.createElement('span');s.className='text-button';s.textContent=this.dataset.name;this.replaceWith(s)";
+// 頭貼壞掉時：整個「頭貼＋名字」按鈕換成文字按鈕
+const onAvatarError =
+  "var b=this.parentNode,s=document.createElement('span');s.className='text-button';s.textContent=b.textContent;b.replaceWith(s)";
 ---
 
 <Base title="Friends" description="友站">
   <h1>Friends</h1>
 
-  <ul class="buttons">
+  <!-- 一個朋友一列：左邊 88x31 按鈕，右邊名字和介紹（手機也看得到）。整列都可以點 -->
+  <ul class="list friends">
     {items.map((f) => (
       <li>
-        <a href={f.url} target="_blank" rel="noopener" title={f.note ? `${f.name} — ${f.note}` : f.name}>
-          {f.src
-            ? <img src={f.src} width="88" height="31" alt={f.name} referrerpolicy="no-referrer" onerror={onImgError} />
-            : <span class="text-button">{f.name}</span>}
+        <a class="friend" href={f.url} target="_blank" rel="noopener">
+          <span class="btn" aria-hidden="true">
+            {f.src && f.shape === 'avatar' ? (
+              <span class="avatar-button">
+                <img src={f.src} width="29" height="29" alt="" referrerpolicy="no-referrer" onerror={onAvatarError} />
+                <span class="avatar-name">{f.name}</span>
+              </span>
+            ) : f.src ? (
+              <img src={f.src} width="88" height="31" alt="" data-name={f.name} referrerpolicy="no-referrer" onerror={onImgError} />
+            ) : (
+              <span class="text-button">{f.name}</span>
+            )}
+          </span>
+          <span class="info">
+            <span class="name">{f.name}</span>
+            {f.note && <span class="note">{f.note}</span>}
+          </span>
         </a>
       </li>
     ))}
@@ -59,32 +80,43 @@ const onImgError =
 </Base>
 
 <style>
-  .buttons {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  /* 一列的內容：左邊按鈕、右邊名字和介紹。整列都是連結，所以只在名字下面畫底線 */
+  .friend {
+    flex: 1;
+    min-width: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    /* 撐滿整列（包括列的內距），反白的範圍點下去都會打開 */
+    margin: -0.75rem -0.5rem;
+    padding: 0.75rem 0.5rem;
   }
-  .buttons a { display: block; line-height: 0; text-decoration: none; }
-  .buttons img,
-  .buttons :global(.text-button),
+  .btn { flex: none; line-height: 0; }
+  .info { min-width: 0; overflow-wrap: anywhere; }
+  .name {
+    display: block;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 0.25rem;
+  }
+  .note { display: block; color: var(--muted); }
+
+  /* 88x31 按鈕。「.btn > img」= 一般的按鈕圖（頭貼按鈕裡的小頭貼不算） */
+  .btn > img,
+  .btn :global(.text-button),
+  .avatar-button,
   .me img {
     width: 88px;
     height: 31px;
     display: block;
   }
   /* 點陣圖（gif/png）放大時保持像素銳利；SVG 是向量的，不用這個，否則會糊 */
-  .buttons img:not([src$='.svg']) { image-rendering: pixelated; }
-  .buttons a:hover img,
-  .buttons a:hover :global(.text-button) {
-    outline: 1px solid var(--accent);
-    outline-offset: 1px;
-  }
+  .btn > img:not([src$='.svg']) { image-rendering: pixelated; }
 
   /* 沒有按鈕圖（或圖片壞掉）的朋友：用名字做成 88x31 文字按鈕，名字太長會變成「...」 */
-  .buttons :global(.text-button) {
+  .friends :global(.text-button) {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -92,10 +124,41 @@ const onImgError =
     padding: 0 3px; /* 88 - 框線 2 - 左右 3x2 = 80px，剛好放得下 10 個字 */
     background: var(--bg-soft);
     border: 1px solid var(--muted);
-    color: var(--accent);
     line-height: 29px; /* 31px 扣掉上下框線，讓字垂直置中 */
     box-sizing: border-box;
     font-size: 16px; /* 88x31 按鈕是固定大小的像素圖，裡面的字也固定，不跟著全站放大 */
+  }
+
+  /* 只有頭貼的朋友：左邊頭貼、右邊名字，外框跟文字按鈕一樣 */
+  .avatar-button {
+    display: flex;
+    overflow: hidden;
+    background: var(--bg-soft);
+    border: 1px solid var(--muted);
+    line-height: 29px;
+    font-size: 16px;
+  }
+  .avatar-button img {
+    flex: none;
+    width: 30px; /* 頭貼 29px + 右邊 1px 分隔線 */
+    height: 29px;
+    object-fit: cover; /* 不是正方形的圖就裁切，不會變形 */
+    border-right: 1px solid var(--muted);
+  }
+  .avatar-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis; /* 名字太長變成「...」：大約 3 個中文字或 6 個英文字 */
+    text-align: center;
+    padding: 0 3px;
+  }
+
+  /* 滑過（或用方向鍵選到）時整列會反白；按鈕是一張「圖」，裡面的字維持原本的顏色 */
+  .friends :global(.text-button),
+  .friends .avatar-name {
+    color: var(--accent) !important;
   }
 
   .problems {
