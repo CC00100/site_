@@ -32,9 +32,9 @@
 
 文章圖片可以放在 `public/` 裡，例如 `public/images/a.png`，Markdown 裡寫 `![](/images/a.png)`。
 
-## 部署到 Cloudflare Pages
+## 部署（Cloudflare Workers）
 
-1. 把專案推到 GitHub
-2. Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git，選這個 repo
-3. Framework preset 選 **Astro**（Build command `npm run build`，Output directory `dist`）
-4. 之後每次 `git push`，網站就會自動更新
+- 每次 `git push` 到 GitHub 的 main，Cloudflare 會自動 build 並更新網站（後台：Workers & Pages → site）
+- 網址：https://cc00100.org（www.cc00100.org 和舊網址 https://site.cc00100.workers.dev 也打得開）
+- 部署設定在 `wrangler.jsonc`：Worker 名稱、網域都寫在這裡
+- 換網域時，`wrangler.jsonc` 的 `routes` 和 `astro.config.mjs` 的 `site` 要一起改

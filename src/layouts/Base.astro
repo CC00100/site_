@@ -31,6 +31,8 @@ const shareImage = new URL('/og.png', siteUrl).href; // 預覽圖：public/og.pn
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#111111" />
+    <!-- 這一頁的正式網址：同一頁用舊網址、www 也打得開，告訴搜尋引擎以這個為準 -->
+    <link rel="canonical" href={pageUrl} />
 
     <!-- 分享網址時顯示的標題、介紹和圖片 -->
     <meta property="og:type" content="website" />

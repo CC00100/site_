@@ -31,9 +31,25 @@ const showProblems = import.meta.env.DEV && problems.length > 0;
 // 圖片載入失敗時（例如別人網站上的圖被刪了、網址打錯）換成文字按鈕，不要顯示破圖
 const onImgError =
   "var s=document.createElement('span');s.className='text-button';s.textContent=this.dataset.name;this.replaceWith(s)";
-// 頭貼壞掉時：整個「頭貼＋名字」按鈕換成文字按鈕
+// 頭貼壞掉時：整個「頭貼＋名字」按鈕換成文字按鈕（用完整的名字）
 const onAvatarError =
-  "var b=this.parentNode,s=document.createElement('span');s.className='text-button';s.textContent=b.textContent;b.replaceWith(s)";
+  "var b=this.parentNode,s=document.createElement('span');s.className='text-button';s.textContent=b.dataset.name;b.replaceWith(s)";
+
+// 頭貼按鈕裡的名字：放得下英文 6 個字（中文 3 個字），太長就截短、最後加「…」
+// 不交給 CSS 自動截：點陣字體裡沒有「…」這個字，瀏覽器會改用「...」，三個點就佔掉 3 個字的位置
+const fitButton = (name: string) => {
+  const width = (c: string) => ((c.codePointAt(0) ?? 0) > 0xff ? 2 : 1); // 中文、全形字是英文字的 2 倍寬
+  const chars = [...name];
+  if (chars.reduce((n, c) => n + width(c), 0) <= 6) return name;
+  let short = '';
+  let used = 0;
+  for (const c of chars) {
+    if (used + width(c) > 4) break; // 留 2 格給「…」（有些手機上的「…」是全形的）
+    short += c;
+    used += width(c);
+  }
+  return short + '…';
+};
 ---
 
 <Base title="Friends" description="Friend sites">
@@ -46,9 +62,9 @@ const onAvatarError =
         <a class="friend" href={f.url} target="_blank" rel="noopener">
           <span class="btn" aria-hidden="true">
             {f.src && f.shape === 'avatar' ? (
-              <span class="avatar-button">
+              <span class="avatar-button" data-name={f.name}>
                 <img src={f.src} width="29" height="29" alt="" referrerpolicy="no-referrer" onerror={onAvatarError} />
-                <span class="avatar-name">{f.name}</span>
+                <span class="avatar-name">{fitButton(f.name)}</span>
               </span>
             ) : f.src ? (
               <img src={f.src} width="88" height="31" alt="" data-name={f.name} referrerpolicy="no-referrer" onerror={onImgError} />
