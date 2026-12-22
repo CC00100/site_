@@ -21,6 +21,8 @@
 | Friends（友站 88x31 按鈕） | `src/data/friends.ts`，按鈕圖放 `public/friends/` |
 | 自己的 88x31 按鈕 | `public/88x31.svg` |
 | Missions（長期在做的事） | `src/data/missions.ts`，完成了就加上 `done: '完成日期'` |
+| GitHub 熱力圖（`/github/`） | 帳號在 `src/site.config.ts` 的 `github`；深淺標準在 `src/pages/github.astro` 最上面。每次 push 時自動更新 |
+| 分享網址時的預覽圖 | `public/og.png`（1200x630） |
 | 顏色、字體 | `src/styles/global.css` 最上面的變數 |
 
 ## 字體授權

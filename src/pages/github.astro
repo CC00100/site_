@@ -1,0 +1,168 @@
+---
+// GitHub 熱力圖：不在上方選單裡，入口是首頁 GitHub 旁邊的 activity
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+import { getContributions, type Day } from '../lib/github';
+
+const user = SITE.github;
+const profile = `https://github.com/${user}`;
+const data = await getContributions(user);
+
+// 次數 → 字元：越多越實心（想調整可以改這裡的數字）
+const EMPTY = '·';
+const SHADES = [
+  { min: 10, ch: '█' },
+  { min: 6, ch: '▓' },
+  { min: 3, ch: '▒' },
+  { min: 1, ch: '░' },
+];
+const shadeOf = (d: Day) => {
+  // 抓不到次數時，改用 GitHub 自己分的深淺
+  if (d.count === null) return [EMPTY, '░', '▒', '▓', '█'][d.level] ?? EMPTY;
+  return SHADES.find((s) => d.count! >= s.min)?.ch ?? EMPTY;
+};
+
+// 排成 GitHub 那種格子：一欄是一週（週日到週六），最左邊最舊、最右邊是今天
+type Cell = { date: string; count: number | null; ch: string; active: boolean } | null;
+const DAY_MS = 86400000;
+const weeks: { start: string; cells: Cell[] }[] = [];
+let lastDate = '';
+if (data) {
+  const byDate = new Map(data.days.map((d) => [d.date, d]));
+  const first = new Date(`${data.days[0].date}T00:00:00Z`);
+  lastDate = data.days[data.days.length - 1].date;
+  for (let t = first.getTime() - first.getUTCDay() * DAY_MS; ; t += DAY_MS) {
+    const date = new Date(t).toISOString().slice(0, 10);
+    if (date > lastDate) break;
+    const weekday = new Date(t).getUTCDay();
+    if (weekday === 0) weeks.push({ start: date, cells: Array(7).fill(null) });
+    const d = byDate.get(date);
+    weeks[weeks.length - 1].cells[weekday] = d
+      ? { date, count: d.count, ch: shadeOf(d), active: (d.count ?? d.level) > 0 }
+      : null;
+  }
+}
+
+// 上面的月份：每個月第一次出現的那一欄寫月份；太擠會疊在一起的就不寫
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const marks = weeks
+  .map((w, i) => ({ col: i, month: Number(w.start.slice(5, 7)) }))
+  .filter((m, i, all) => i === 0 || m.month !== all[i - 1].month);
+const monthLine = Array(weeks.length).fill(' ');
+marks.forEach((m, i) => {
+  const next = marks[i + 1]?.col ?? Infinity;
+  if (next - m.col < 4 || m.col + 3 > weeks.length) return;
+  MONTHS[m.month - 1].split('').forEach((c, k) => (monthLine[m.col + k] = c));
+});
+
+// 左邊的星期（跟 GitHub 一樣只寫一三五）
+const WEEKDAYS = ['', 'Mon', '', 'Wed', '', 'Fri', ''];
+const summary = data?.total != null ? `${data.total} contributions in the last year` : '';
+---
+
+<Base title="GitHub" description={`${SITE.name} 的 GitHub 活動`}>
+  <h1>GitHub</h1>
+
+  {data ? (
+    <>
+      <div class="gh-scroll" data-gh-scroll>
+        <div class="gh" role="img" aria-label={`GitHub 活動熱力圖：${summary}`}>
+          <span class="gh-row"><span class="gh-lab">{'    '}</span>{monthLine.join('')}</span>
+          {WEEKDAYS.map((label, r) => (
+            <span class="gh-row"><span class="gh-lab">{label.padEnd(4)}</span>{weeks.map((w) => {
+              const c = w.cells[r];
+              return c
+                ? <span class:list={['c', { on: c.active }]} data-d={c.date} data-n={c.count ?? ''}>{c.ch}</span>
+                : ' ';
+            })}</span>
+          ))}
+        </div>
+      </div>
+      <div class="gh-foot" style={`max-width: ${(4 + weeks.length) * 8}px`}>
+        <span class="gh-status" data-gh-status>{summary}</span>
+        <span class="gh-legend">less {EMPTY} {SHADES.map((s) => s.ch).reverse().join(' ')} more</span>
+      </div>
+      <p class="muted gh-meta">
+        更新於 {lastDate} · <a href={profile} target="_blank" rel="noopener">github.com/{user}</a>
+      </p>
+    </>
+  ) : (
+    <p class="muted">
+      暫時抓不到 GitHub 的資料，<a href={profile} target="_blank" rel="noopener">直接去 GitHub 看</a>。
+    </p>
+  )}
+</Base>
+
+<script>
+  const scroller = document.querySelector<HTMLElement>('[data-gh-scroll]');
+  const status = document.querySelector<HTMLElement>('[data-gh-status]');
+  if (scroller && status) {
+    // 手機放不下一整年時，一開始先停在最近的日子
+    scroller.scrollLeft = scroller.scrollWidth;
+
+    // 滑鼠停在某一天（手機是點一下），下面那行就顯示日期和次數
+    const summary = status.textContent ?? '';
+    let current: HTMLElement | null = null;
+    const show = (cell: HTMLElement | null) => {
+      if (cell === current) return;
+      current?.classList.remove('hl');
+      current = cell;
+      if (!cell) {
+        status.textContent = summary;
+        return;
+      }
+      cell.classList.add('hl');
+      const n = cell.dataset.n;
+      const text = !n ? '' : n === '0' ? 'No contributions' : n === '1' ? '1 contribution' : `${n} contributions`;
+      status.textContent = `${cell.dataset.d}  ${text}`;
+    };
+    scroller.addEventListener('pointerover', (e) => {
+      show((e.target as HTMLElement).closest<HTMLElement>('[data-d]'));
+    });
+    // 手指放開也會觸發 pointerleave，手機上就保留最後點的那天
+    scroller.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') show(null);
+    });
+  }
+</script>
+
+<style>
+  /* 熱力圖固定用 16px：░▒▓ 的網點在 16px 的整數倍才清楚，也比旁邊的字小一點、比較低調 */
+  .gh-scroll {
+    overflow-x: auto;
+    margin: 0 0 0.5rem;
+  }
+  .gh {
+    width: max-content;
+    font-size: 16px;
+    line-height: 16px; /* 一列剛好一個字高，方塊上下才會接起來 */
+    color: var(--muted);
+  }
+  .gh-row { display: block; white-space: pre; }
+  /* 左邊的星期固定不動，手機左右滑的時候也看得到 */
+  .gh-lab {
+    display: inline-block;
+    position: sticky;
+    left: 0;
+    background: var(--bg);
+  }
+  /* Windows 的 ClearType 會讓 ░▒▓ 的網點出現粉紅、綠色的雜色。
+     放在獨立圖層後，瀏覽器改用一般的灰階處理，網點就會是乾淨的灰色 */
+  .gh,
+  .gh-legend { will-change: transform; }
+  .c { color: #333333; }          /* 沒有活動的日子：很暗的點 */
+  .c.on { color: var(--muted); }  /* 有活動的日子 */
+  .c.hl { color: var(--accent); } /* 滑鼠停著的那一天 */
+
+  .gh-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 2rem;
+    font-size: 16px;
+    line-height: 16px;
+    color: var(--muted);
+  }
+  .gh-status { min-height: 16px; white-space: pre; }
+  .gh-meta { margin-top: 2rem; }
+</style>

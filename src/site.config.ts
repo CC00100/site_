@@ -12,6 +12,8 @@ export const SITE = {
     { label: 'GitHub', href: 'https://github.com/cc00100' },
     // { label: 'Email', href: 'mailto:you@example.com' },
   ],
+  // GitHub 帳號（/github/ 頁面的熱力圖用）
+  github: 'cc00100',
 };
 
 export const NAV = [

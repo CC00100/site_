@@ -16,6 +16,8 @@ const posts = (await getPosts()).slice(0, 5);
   <p>{SITE.bio}</p>
   <p class="links">
     {SITE.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+    <!-- GitHub 熱力圖的入口，刻意做得很低調 -->
+    <a class="quiet" href="/github/">activity</a>
   </p>
 
   <h2>最近文章</h2>
@@ -28,6 +30,8 @@ const posts = (await getPosts()).slice(0, 5);
 
 <style>
   .links { display: flex; gap: 1.25rem; }
+  .links .quiet { color: var(--muted); }
+  .links .quiet:hover { color: var(--accent); }
   h1 { margin-bottom: 0.25rem; }
   .identities { margin: 0 0 1rem; }
 </style>
