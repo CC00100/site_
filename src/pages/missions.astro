@@ -13,7 +13,7 @@ const done = missions
 const total = missions.length;
 ---
 
-<Base title="Missions" description="長期在做的事">
+<Base title="Missions" description="Long-term things I'm working on">
   <h1>Missions</h1>
   <p class="muted">{done.length}/{total} done</p>
 
@@ -25,7 +25,7 @@ const total = missions.length;
           {m.href
             ? <a href={m.href} target="_blank" rel="noopener" class="name">{m.name}</a>
             : <span class="name">{m.name}</span>}
-          {doneDate(m) && <span class="when"> · 完成於 {doneDate(m)}</span>}
+          {doneDate(m) && <span class="when"> · done {doneDate(m)}</span>}
           {m.description && <p class="desc">{m.description}</p>}
         </div>
       </li>

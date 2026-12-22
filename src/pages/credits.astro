@@ -2,17 +2,12 @@
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Credits" description="本站使用的素材與授權">
+<Base title="Credits" description="Assets and licenses used on this site">
   <h1>Credits</h1>
 
   <h2>Font</h2>
-  <p>
-    本站字體為 <strong>IBM VGA 8x16</strong>，出自
-    <a href="https://int10h.org/oldschool-pc-fonts/" target="_blank" rel="noopener">The Ultimate Oldschool PC Font Pack</a>，
-    作者 VileR，以
-    <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
-    授權使用，未經修改。授權全文：<a href="/fonts/IBM_VGA_8x16-LICENSE.txt">IBM_VGA_8x16-LICENSE.txt</a>。
-  </p>
+  <!-- 這段要寫在同一行：Astro 會把連結前後的換行刪掉，英文單字和連結就會黏在一起 -->
+  <p>This site uses the font <strong>IBM VGA 8x16</strong> from <a href="https://int10h.org/oldschool-pc-fonts/" target="_blank" rel="noopener">The Ultimate Oldschool PC Font Pack</a> by VileR, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (unmodified). Full license: <a href="/fonts/IBM_VGA_8x16-LICENSE.txt">IBM_VGA_8x16-LICENSE.txt</a>.</p>
 
   <h2>Built with</h2>
   <p><a href="https://astro.build" target="_blank" rel="noopener">Astro</a> · Cloudflare</p>

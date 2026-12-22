@@ -60,13 +60,13 @@ const WEEKDAYS = ['', 'Mon', '', 'Wed', '', 'Fri', ''];
 const summary = data?.total != null ? `${data.total} contributions in the last year` : '';
 ---
 
-<Base title="GitHub" description={`${SITE.name} 的 GitHub 活動`}>
+<Base title="GitHub" description={`${SITE.name}'s GitHub activity`}>
   <h1>GitHub</h1>
 
   {data ? (
     <>
       <div class="gh-scroll" data-gh-scroll>
-        <div class="gh" role="img" aria-label={`GitHub 活動熱力圖：${summary}`}>
+        <div class="gh" role="img" aria-label={`GitHub activity heatmap: ${summary}`}>
           <span class="gh-row"><span class="gh-lab">{'    '}</span>{monthLine.join('')}</span>
           {WEEKDAYS.map((label, r) => (
             <span class="gh-row"><span class="gh-lab">{label.padEnd(4)}</span>{weeks.map((w) => {
@@ -83,12 +83,12 @@ const summary = data?.total != null ? `${data.total} contributions in the last y
         <span class="gh-legend">less {EMPTY} {SHADES.map((s) => s.ch).reverse().join(' ')} more</span>
       </div>
       <p class="muted gh-meta">
-        更新於 {lastDate} · <a href={profile} target="_blank" rel="noopener">github.com/{user}</a>
+        Updated {lastDate} · <a href={profile} target="_blank" rel="noopener">github.com/{user}</a>
       </p>
     </>
   ) : (
     <p class="muted">
-      暫時抓不到 GitHub 的資料，<a href={profile} target="_blank" rel="noopener">直接去 GitHub 看</a>。
+      Couldn't load GitHub data right now. <a href={profile} target="_blank" rel="noopener">View it on GitHub</a>.
     </p>
   )}
 </Base>
