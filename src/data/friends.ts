@@ -43,6 +43,13 @@ export const friends: Friend[] = [
     button: 'https://hawks.tw/_img/avatar.jpg/240.webp',
     note: 'Coding helps me survive; music makes me feel alive.',
   },
+  {
+    name: 'wei_303bc1',
+    url: 'https://wei303bc1.fyi/blog/home/',
+    // 頭貼。檔名是 .ico，但其實是一張 655x655 的 JPG，瀏覽器照樣看得懂
+    button: 'https://wei303bc1.fyi/favicon.ico',
+    note: 'Married with llm.',
+  },
   // 下面是範例，把最前面的 // 刪掉就會生效
   // 沒有按鈕圖（自動產生文字按鈕）：
   // { name: 'Example', url: 'https://example.com', note: '一句介紹' },
