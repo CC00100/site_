@@ -72,14 +72,17 @@ const label = (d: string) => d.replaceAll('-', '.');
   .tl-scroll.dragging .tl li { opacity: 1; }
 
   .tl {
-    --col: 128px;   /* 每格寬度，事件框寬 = 2 格 */
-    --gap: 24px;    /* 中間時間線那一列的高度 */
+    --col: 8rem;    /* 每格最小寬度（原始大小 128px），事件框寬 = 2 格；畫面夠寬時會自動撐開填滿 */
+    --gap: 1.5rem;  /* 中間時間線那一列的高度 */
+    --half: calc(var(--gap) / 2);
+    --dot: round(0.45rem, 1px); /* 時間線上的點（原始大小 7px，取整數 px 才銳利） */
     list-style: none;
-    margin: 0 auto;
+    margin: 0;
     padding: 0;
-    width: max-content;
+    width: 100%;
+    min-width: calc(var(--cols) * var(--col)); /* 事件太多放不下時就橫向捲動 */
     display: grid;
-    grid-template-columns: repeat(var(--cols), var(--col));
+    grid-template-columns: repeat(var(--cols), 1fr);
     grid-template-rows: auto var(--gap) auto;
     position: relative;
   }
@@ -100,10 +103,10 @@ const label = (d: string) => d.replaceAll('-', '.');
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 0 8px;
+    padding: 0 0.5rem;
   }
-  li.up   { grid-row: 1; justify-content: flex-end; padding-bottom: 12px; }
-  li.down { grid-row: 3; justify-content: flex-start; padding-top: 12px; }
+  li.up   { grid-row: 1; justify-content: flex-end; padding-bottom: var(--half); }
+  li.down { grid-row: 3; justify-content: flex-start; padding-top: var(--half); }
 
   /* 連到時間線的短直線 */
   li::after {
@@ -111,24 +114,24 @@ const label = (d: string) => d.replaceAll('-', '.');
     position: absolute;
     left: 50%;
     width: 1px;
-    height: 24px;
+    height: var(--gap);
     background: var(--border);
   }
-  li.up::after   { bottom: -12px; }
-  li.down::after { top: -12px; }
+  li.up::after   { bottom: calc(-1 * var(--half)); }
+  li.down::after { top: calc(-1 * var(--half)); }
 
   /* 時間線上的點 */
   li::before {
     content: '';
     position: absolute;
-    left: calc(50% - 3px);
-    width: 7px;
-    height: 7px;
+    left: calc(50% - (var(--dot) - 1px) / 2);
+    width: var(--dot);
+    height: var(--dot);
     background: var(--muted);
     z-index: 1;
   }
-  li.up::before   { bottom: calc(-12px - 3px); }
-  li.down::before { top: calc(-12px - 3px); }
+  li.up::before   { bottom: calc(-1 * var(--half) - (var(--dot) - 1px) / 2); }
+  li.down::before { top: calc(-1 * var(--half) - (var(--dot) - 1px) / 2); }
 
   .date  { color: var(--muted); }
   .title { color: var(--accent); }

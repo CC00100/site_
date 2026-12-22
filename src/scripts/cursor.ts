@@ -1,8 +1,6 @@
 // DOS 風格滑鼠：反白的字元方塊游標 + 移動時留下淡掉的方塊殘影
 // 電腦：跟著滑鼠走。手機/平板：跟著手指走，放開後游標淡出
 
-const CELL_W = 8;   // IBM VGA 8x16 一個字元的寬
-const CELL_H = 16;  // 一個字元的高
 const TRAIL_MS = 450;      // 殘影消失的時間
 const TOUCH_HIDE_MS = 600; // 手指放開後，游標多久後消失
 
@@ -21,6 +19,16 @@ let lastX = -1;
 let lastY = -1;
 let hideTimer: number | undefined;
 
+// 一個字元格的大小 = 全站字級（高）× 一半（寬）。原始大小是 8x16，全站放大時跟著變大
+let cellH = 16;
+let cellW = 8;
+const measureCell = () => {
+  cellH = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  cellW = cellH / 2;
+};
+measureCell();
+window.addEventListener('resize', measureCell);
+
 const place = (el: HTMLElement, x: number, y: number) => {
   el.style.transform = `translate(${x}px, ${y}px)`;
 };
@@ -36,9 +44,9 @@ const spawnTrail = (x: number, y: number) => {
 };
 
 const moveTo = (clientX: number, clientY: number) => {
-  // 對齊到 8x16 的字元格
-  const x = Math.floor(clientX / CELL_W) * CELL_W;
-  const y = Math.floor(clientY / CELL_H) * CELL_H;
+  // 對齊到字元格
+  const x = Math.floor(clientX / cellW) * cellW;
+  const y = Math.floor(clientY / cellH) * cellH;
   window.clearTimeout(hideTimer);
   cursor.classList.remove('fade');
   cursor.hidden = false;

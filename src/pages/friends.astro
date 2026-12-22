@@ -2,33 +2,60 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config';
 import { friends } from '../data/friends';
+import { resolveButton } from '../lib/friend-buttons';
 
 const siteUrl = (Astro.site?.href ?? Astro.url.origin + '/').replace(/\/$/, '');
 const myButton = `${siteUrl}/88x31.svg`;
 const snippet = `<a href="${siteUrl}"><img src="${myButton}" width="88" height="31" alt="${SITE.name}"></a>`;
+
+// 整理每個友站的按鈕圖（各種寫法都接受，細節見 src/lib/friend-buttons.ts）
+// 圖片有問題的話，先用文字按鈕代替，並記下原因
+const problems: string[] = [];
+const items = friends.map((f) => {
+  if (!f.button) return { ...f, src: undefined };
+  const r = resolveButton(f.button);
+  if (r.problem) {
+    problems.push(`${f.name}：${r.problem}`);
+    console.warn(`[friends] ${f.name}：${r.problem}`);
+  }
+  return { ...f, src: r.src };
+});
+
+// 問題清單只在自己電腦預覽（npm run dev）時顯示在頁面上，上線的網站不會出現
+const showProblems = import.meta.env.DEV && problems.length > 0;
+
+// 圖片載入失敗時（例如別人網站上的圖被刪了、網址打錯）換成文字按鈕，不要顯示破圖
+const onImgError =
+  "var s=document.createElement('span');s.className='text-button';s.textContent=this.alt;this.replaceWith(s)";
 ---
 
 <Base title="Friends" description="友站">
   <h1>Friends</h1>
 
   <ul class="buttons">
-    {friends.map((f) => (
+    {items.map((f) => (
       <li>
         <a href={f.url} target="_blank" rel="noopener" title={f.note ? `${f.name} — ${f.note}` : f.name}>
-          {f.button
-            ? <img src={f.button} width="88" height="31" alt={f.name} loading="lazy" />
+          {f.src
+            ? <img src={f.src} width="88" height="31" alt={f.name} referrerpolicy="no-referrer" onerror={onImgError} />
             : <span class="text-button">{f.name}</span>}
         </a>
       </li>
     ))}
   </ul>
 
+  {showProblems && (
+    <div class="problems">
+      <p>[!] 這些友站的按鈕圖有問題，先用文字按鈕代替（這段只有你在自己電腦預覽時看得到）：</p>
+      <ul>{problems.map((p) => <li>{p}</li>)}</ul>
+    </div>
+  )}
+
   <h2>Link me</h2>
   <p class="me">
     <img src="/88x31.svg" width="88" height="31" alt={SITE.name} />
   </p>
   <pre class="snippet"><code>{snippet}</code></pre>
-  <p class="muted"><a href="/88x31.svg" download="cc-88x31.svg">下載按鈕圖</a></p>
 </Base>
 
 <style>
@@ -42,7 +69,7 @@ const snippet = `<a href="${siteUrl}"><img src="${myButton}" width="88" height="
   }
   .buttons a { display: block; line-height: 0; text-decoration: none; }
   .buttons img,
-  .text-button,
+  .buttons :global(.text-button),
   .me img {
     width: 88px;
     height: 31px;
@@ -51,35 +78,44 @@ const snippet = `<a href="${siteUrl}"><img src="${myButton}" width="88" height="
   /* 點陣圖（gif/png）放大時保持像素銳利；SVG 是向量的，不用這個，否則會糊 */
   .buttons img:not([src$='.svg']) { image-rendering: pixelated; }
   .buttons a:hover img,
-  .buttons a:hover .text-button {
+  .buttons a:hover :global(.text-button) {
     outline: 1px solid var(--accent);
     outline-offset: 1px;
   }
 
-  /* 沒有按鈕圖的朋友：用名字做成 88x31 文字按鈕 */
-  .text-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  /* 沒有按鈕圖（或圖片壞掉）的朋友：用名字做成 88x31 文字按鈕，名字太長會變成「...」 */
+  .buttons :global(.text-button) {
     overflow: hidden;
     white-space: nowrap;
-    padding: 0 4px;
+    text-overflow: ellipsis;
+    text-align: center;
+    padding: 0 3px; /* 88 - 框線 2 - 左右 3x2 = 80px，剛好放得下 10 個字 */
     background: var(--bg-soft);
     border: 1px solid var(--muted);
     color: var(--accent);
-    line-height: 1;
+    line-height: 29px; /* 31px 扣掉上下框線，讓字垂直置中 */
     box-sizing: border-box;
+    font-size: 16px; /* 88x31 按鈕是固定大小的像素圖，裡面的字也固定，不跟著全站放大 */
   }
+
+  .problems {
+    margin: 1.5rem 0 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid #c0504d;
+    color: #e8a09e;
+  }
+  .problems p { margin: 0 0 0.5rem; }
+  .problems ul { margin: 0; padding-left: 1.25rem; }
 
   .me { margin: 0 0 0.75rem; line-height: 0; }
   .snippet {
-    font-size: 16px;
+    font-size: 1rem;
     padding: 0.75rem 1rem;
     border: 1px solid var(--border);
     background: var(--bg-soft);
     overflow-x: auto;
     white-space: pre-wrap;
-    word-break: break-all;
+    overflow-wrap: anywhere; /* 優先在空白處換行，網址太長放不下時才從中間斷開 */
     margin: 0 0 0.5rem;
   }
 </style>
