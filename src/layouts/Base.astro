@@ -18,12 +18,22 @@ const isActive = (href: string) =>
 const siteUrl = Astro.site ?? Astro.url;
 const pageUrl = new URL(path, siteUrl).href;
 const shareImage = new URL('/og.png', siteUrl).href; // 預覽圖：public/og.png（1200x630）
+
+// 用這些網址打開時，自動換到正式網址的同一頁
+const mainOrigin = new URL(siteUrl).origin; // https://cc00100.org
+const oldHosts = ['site.cc00100.workers.dev', `www.${new URL(siteUrl).hostname}`];
 ---
 
 <!doctype html>
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
+    <!-- 用舊網址或 www 打開的話，馬上換到 cc00100.org 的同一頁（放最前面，越早換越好） -->
+    <script is:inline define:vars={{ mainOrigin, oldHosts }}>
+      if (oldHosts.includes(location.hostname)) {
+        location.replace(mainOrigin + location.pathname + location.search + location.hash);
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- 一開始就下載點陣字體，不用等 CSS 載完才發現要用 -->
