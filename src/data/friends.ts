@@ -41,7 +41,7 @@ export const friends: Friend[] = [
     url: 'https://hawks.tw/',
     // 頭貼。原圖 https://hawks.tw/avatar.jpg 有 1MB 太大，這裡用對方網站自己縮好的小張版本（4KB）
     button: 'https://hawks.tw/_img/avatar.jpg/240.webp',
-    // note: '一句介紹', ← 想好了就把最前面的 // 刪掉、改成你要的句子
+    note: 'Coding helps me survive; music makes me feel alive.',
   },
   // 下面是範例，把最前面的 // 刪掉就會生效
   // 沒有按鈕圖（自動產生文字按鈕）：
