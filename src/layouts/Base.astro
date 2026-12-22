@@ -13,6 +13,11 @@ const path = Astro.url.pathname;
 
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path.startsWith(href);
+
+// 分享網址時的預覽（Discord、LINE、Facebook、X 等）用的完整網址
+const siteUrl = Astro.site ?? Astro.url;
+const pageUrl = new URL(path, siteUrl).href;
+const shareImage = new URL('/og.png', siteUrl).href; // 預覽圖：public/og.png（1200x630）
 ---
 
 <!doctype html>
@@ -21,10 +26,24 @@ const isActive = (href: string) =>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- 一開始就下載點陣字體，不用等 CSS 載完才發現要用 -->
+    <link rel="preload" href="/fonts/Web437_IBM_VGA_8x16.woff" as="font" type="font/woff" crossorigin />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#111111" />
+
+    <!-- 分享網址時顯示的標題、介紹和圖片 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:url" content={pageUrl} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`C:\\>${SITE.name}_`} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <header class="container site-header">

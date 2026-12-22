@@ -1,0 +1,10 @@
+# Cloudflare 的設定檔（不會變成網頁上的檔案）：告訴瀏覽器哪些檔案可以存起來重複用
+# 沒設定的話，每次換頁瀏覽器都要回頭問伺服器「這個檔案有沒有變」，每問一次要等 0.2~0.3 秒
+
+# /_astro/ 裡的 CSS、JS 檔名帶有亂碼，內容一改檔名就會跟著變，所以可以放心存一年
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 點陣字體不會改。哪天要換字體的話，記得用新的檔名
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
