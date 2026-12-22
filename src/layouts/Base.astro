@@ -42,10 +42,12 @@ const isActive = (href: string) =>
 
     <script>
       import '../scripts/cursor';
+      import '../scripts/keys';
     </script>
 
     <footer class="container site-footer muted">
       <span>© {new Date().getFullYear()} {SITE.name}</span>
+      <span class="keys-hint">←→ page · ↑↓ select · Enter open</span>
       <a href="/credits/" class="credits">credits</a>
     </footer>
   </body>
@@ -73,6 +75,9 @@ const isActive = (href: string) =>
   main { min-height: 60vh; }
   .credits { color: var(--muted); text-decoration: none; }
   .credits:hover { color: var(--accent); }
+  /* 方向鍵提示：只在有鍵盤滑鼠的裝置顯示 */
+  .keys-hint { display: none; }
+  @media (hover: hover) and (pointer: fine) { .keys-hint { display: inline; } }
 
   .site-footer {
     display: flex;

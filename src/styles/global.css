@@ -141,6 +141,10 @@ html.dos-cursor, html.dos-cursor * { cursor: none !important; }
   background: #ffffff;
   mix-blend-mode: difference; /* 蓋到的字會反白，像 DOS 的滑鼠 */
 }
+.dos-cursor-block.fade {
+  transition: opacity 0.6s;
+  opacity: 0;
+}
 .dos-cursor-block.down {
   background: transparent;
   outline: 1px solid #ffffff;
@@ -163,6 +167,17 @@ html.dos-cursor, html.dos-cursor * { cursor: none !important; }
   padding-left: 0.5rem !important;
   padding-right: 0.5rem !important;
 }
+/* .kb-selected = 用方向鍵選到的那一列（src/scripts/keys.ts） */
+.list li.kb-selected,
+.hl-row.kb-selected {
+  background: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.list li.kb-selected *,
+.hl-row.kb-selected * {
+  color: var(--bg) !important;
+  text-decoration-color: var(--bg) !important;
+}
 @media (hover: hover) {
   .list li:hover,
   .hl-row:hover {
@@ -179,6 +194,12 @@ html.dos-cursor, html.dos-cursor * { cursor: none !important; }
     background: transparent;
     border-color: var(--bg);
   }
+}
+/* Friends 的按鈕被方向鍵選到：加外框 */
+.buttons li.kb-selected img,
+.buttons li.kb-selected .text-button {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
 }
 
 @media (max-width: 520px) {

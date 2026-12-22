@@ -1,58 +1,85 @@
 // DOS 風格滑鼠：反白的字元方塊游標 + 移動時留下淡掉的方塊殘影
-// 只在有滑鼠的裝置啟用（手機、平板不會出現）
+// 電腦：跟著滑鼠走。手機/平板：跟著手指走，放開後游標淡出
 
 const CELL_W = 8;   // IBM VGA 8x16 一個字元的寬
 const CELL_H = 16;  // 一個字元的高
-const TRAIL_MS = 450; // 殘影消失的時間
+const TRAIL_MS = 450;      // 殘影消失的時間
+const TOUCH_HIDE_MS = 600; // 手指放開後，游標多久後消失
 
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-if (fine.matches) {
-  document.documentElement.classList.add('dos-cursor');
+// 有滑鼠的裝置才把系統游標藏起來
+if (fine.matches) document.documentElement.classList.add('dos-cursor');
 
-  const cursor = document.createElement('div');
-  cursor.className = 'dos-cursor-block';
+const cursor = document.createElement('div');
+cursor.className = 'dos-cursor-block';
+cursor.hidden = true;
+document.body.appendChild(cursor);
+
+let lastX = -1;
+let lastY = -1;
+let hideTimer: number | undefined;
+
+const place = (el: HTMLElement, x: number, y: number) => {
+  el.style.transform = `translate(${x}px, ${y}px)`;
+};
+
+const spawnTrail = (x: number, y: number) => {
+  if (reduceMotion.matches) return;
+  const t = document.createElement('div');
+  t.className = 'dos-cursor-trail';
+  t.style.animationDuration = `${TRAIL_MS}ms`;
+  place(t, x, y);
+  t.addEventListener('animationend', () => t.remove());
+  document.body.appendChild(t);
+};
+
+const moveTo = (clientX: number, clientY: number) => {
+  // 對齊到 8x16 的字元格
+  const x = Math.floor(clientX / CELL_W) * CELL_W;
+  const y = Math.floor(clientY / CELL_H) * CELL_H;
+  window.clearTimeout(hideTimer);
+  cursor.classList.remove('fade');
+  cursor.hidden = false;
+  if (x === lastX && y === lastY) return;
+  if (lastX >= 0) spawnTrail(lastX, lastY);
+  lastX = x;
+  lastY = y;
+  place(cursor, x, y);
+};
+
+const hide = () => {
   cursor.hidden = true;
-  document.body.appendChild(cursor);
+  lastX = lastY = -1;
+};
 
-  let lastX = -1;
-  let lastY = -1;
+// 滑鼠 / 觸控筆
+window.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return; // 手指交給下面的 touch 事件處理
+  moveTo(e.clientX, e.clientY);
+}, { passive: true });
+// 手指放開時也會觸發 pointerleave，那時要讓游標慢慢淡出，所以這裡只處理滑鼠
+document.documentElement.addEventListener('pointerleave', (e) => {
+  if (e.pointerType !== 'touch') hide();
+});
+// 按下滑鼠時游標變外框（手指不用，捲動時收不到 pointerup 會卡住）
+window.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'touch') cursor.classList.add('down');
+});
+const release = () => cursor.classList.remove('down');
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
 
-  const place = (el: HTMLElement, x: number, y: number) => {
-    el.style.transform = `translate(${x}px, ${y}px)`;
-  };
-
-  const spawnTrail = (x: number, y: number) => {
-    if (reduceMotion.matches) return;
-    const t = document.createElement('div');
-    t.className = 'dos-cursor-trail';
-    t.style.animationDuration = `${TRAIL_MS}ms`;
-    place(t, x, y);
-    t.addEventListener('animationend', () => t.remove());
-    document.body.appendChild(t);
-  };
-
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    // 對齊到 8x16 的字元格
-    const x = Math.floor(e.clientX / CELL_W) * CELL_W;
-    const y = Math.floor(e.clientY / CELL_H) * CELL_H;
-    if (x === lastX && y === lastY) return;
-    if (lastX >= 0) spawnTrail(lastX, lastY);
-    lastX = x;
-    lastY = y;
-    cursor.hidden = false;
-    place(cursor, x, y);
-  }, { passive: true });
-
-  // 滑鼠離開視窗就藏起來
-  document.documentElement.addEventListener('pointerleave', () => {
-    cursor.hidden = true;
-    lastX = lastY = -1;
-  });
-
-  // 按下時游標變成外框
-  window.addEventListener('pointerdown', () => cursor.classList.add('down'));
-  window.addEventListener('pointerup', () => cursor.classList.remove('down'));
-}
+// 手指（用 touch 事件，捲動頁面時也會持續追蹤）
+const onTouch = (e: TouchEvent) => {
+  const t = e.touches[0];
+  if (t) moveTo(t.clientX, t.clientY);
+};
+window.addEventListener('touchstart', onTouch, { passive: true });
+window.addEventListener('touchmove', onTouch, { passive: true });
+window.addEventListener('touchend', (e) => {
+  if (e.touches.length > 0) return;
+  cursor.classList.add('fade');
+  hideTimer = window.setTimeout(hide, TOUCH_HIDE_MS);
+}, { passive: true });
