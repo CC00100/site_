@@ -1,5 +1,7 @@
 ---
 // 把 tags 顯示成可以點的 #hashtag，點下去會到該標籤的文章列表
+import { tagUrl } from '../lib/posts';
+
 interface Props {
   tags: string[];
   counts?: Record<string, number>;
@@ -10,7 +12,7 @@ const { tags, counts } = Astro.props;
 {tags.length > 0 && (
   <span class="tags">
     {tags.map((t) => (
-      <a class="tag" href={`/blog/tags/${encodeURIComponent(t)}/`}>
+      <a class="tag" href={tagUrl(t)}>
         #{t}{counts && <span class="count">({counts[t]})</span>}
       </a>
     ))}

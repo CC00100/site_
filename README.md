@@ -25,6 +25,22 @@
 | 分享網址時的預覽圖 | `public/og.png`（1200x630） |
 | 顏色、字體 | `src/styles/global.css` 最上面的變數 |
 
+## 文章標籤（hashtag）
+
+寫在文章最上面的 `tags`，例如 `tags: [music/theory]`。
+
+- 用 `/` 分大分類和小分類。只要寫 `music/theory`，點 `#music` 或 `#music/theory` 都找得到這篇
+- 可以寫好幾個，用半形逗號隔開：`tags: [music/practice, misc]`
+- 想加新的標籤，直接寫在文章裡就好。有文章用到的標籤才會出現在網站上
+
+| 標籤 | 用在 |
+| --- | --- |
+| `music/theory` | 樂理（調式、和弦等） |
+| `music/practice` | 自己的練習、練琴紀錄 |
+| `music/listening` | 聽歌心得、推薦 |
+| `music/composing` | 寫歌、編曲 |
+| `misc` | 其他 |
+
 ## 字體授權
 
 全站字體是 IBM VGA 8x16，出自 [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/)（作者 VileR），採 CC BY-SA 4.0 授權。授權條款放在 `public/fonts/IBM_VGA_8x16-LICENSE.txt`。授權要求公開標示出處：目前標示在 `/credits/` 頁（`src/pages/credits.astro`），頁尾有連結過去。還在用這套字體時請不要刪掉。

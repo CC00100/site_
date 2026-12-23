@@ -9,7 +9,11 @@ const blog = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     description: z.string().optional(),
-    tags: z.array(z.string()).default([]),
+    // 標籤。用 / 分大分類和小分類，例如 [music/theory, misc]。多打的空格、全形的 ／ 會自動修正
+    tags: z
+      .array(z.string().transform((t) => t.split(/[/／]/).map((s) => s.trim()).filter(Boolean).join('/')))
+      .transform((tags) => tags.filter(Boolean))
+      .default([]),
     draft: z.boolean().default(false),
   }),
 });
