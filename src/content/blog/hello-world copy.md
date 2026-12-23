@@ -2,7 +2,7 @@
 title: 每天練琴_1
 date: 2026-12-23
 description: 希望我會每天練琴
-tags: [misc]
+tags: [music/theory]
 ---
 
 今天重新建立了樂理的一些觀念:
