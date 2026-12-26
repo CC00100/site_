@@ -116,7 +116,8 @@ export function resolveButton(raw: string): ButtonResult {
 // 圖片是扁長的 88x31 按鈕，還是頭貼？
 // 頭貼塞進 88x31 會被壓扁，所以 build 的時候先量圖片大小：
 // 寬不到高的 2 倍（88x31 是 2.8 倍）就當成頭貼，做成「左邊頭貼、右邊名字」的按鈕。
-// 量不到的話（例如對方網站剛好連不上），就照一般按鈕顯示，下次 build 會再量一次。
+// 量不到的話（例如網路剛好不順）會再試一次，還是不行就先當成頭貼，下次 build 會再量。
+// 當成頭貼比較保險：頭貼被拉成長條會變形，長條按鈕只是被裁掉兩邊。
 export type Shape = 'button' | 'avatar';
 const shapes = new Map<string, Promise<Shape>>(); // 同一張圖只量一次
 
@@ -124,14 +125,16 @@ export function buttonShape(img: { src: string; file?: string }): Promise<Shape>
   const key = img.file ?? img.src;
   let shape = shapes.get(key);
   if (!shape) {
-    shape = measure(img).then(
-      ({ width, height }): Shape => (width < height * 2 ? 'avatar' : 'button'),
-      (err): Shape => {
-        console.warn(`[friends] 量不到圖片大小，先當成 88x31 按鈕：${img.src}（${err?.message ?? err}）`);
-        shapes.delete(key);
-        return 'button';
-      },
-    );
+    shape = measure(img)
+      .catch(() => measure(img))
+      .then(
+        ({ width, height }): Shape => (width < height * 2 ? 'avatar' : 'button'),
+        (err): Shape => {
+          console.warn(`[friends] 量不到圖片大小，先當成頭貼：${img.src}（${err?.message ?? err}）`);
+          shapes.delete(key);
+          return 'avatar';
+        },
+      );
     shapes.set(key, shape);
   }
   return shape;

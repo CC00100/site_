@@ -50,6 +50,12 @@ export const friends: Friend[] = [
     button: 'https://wei303bc1.fyi/favicon.ico',
     note: 'Married with llm.',
   },
+  {
+    name: 'Robin',
+    url: 'https://robin.nycu.cc/',
+    button: 'https://robin.nycu.cc/avatar.jpg', // 頭貼
+    // note: '一句介紹', ← 想好了就把最前面的 // 刪掉、改成你要的句子
+  },
   // 下面是範例，把最前面的 // 刪掉就會生效
   // 沒有按鈕圖（自動產生文字按鈕）：
   // { name: 'Example', url: 'https://example.com', note: '一句介紹' },
