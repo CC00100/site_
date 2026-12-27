@@ -54,7 +54,7 @@ export const friends: Friend[] = [
     name: 'Robin',
     url: 'https://robin.nycu.cc/',
     button: 'https://robin.nycu.cc/avatar.jpg', // 頭貼
-    // note: '一句介紹', ← 想好了就把最前面的 // 刪掉、改成你要的句子
+    note: '作業寫不完',
   },
   {
     name: '迷茫的汪汪',
