@@ -56,6 +56,12 @@ export const friends: Friend[] = [
     button: 'https://robin.nycu.cc/avatar.jpg', // 頭貼
     // note: '一句介紹', ← 想好了就把最前面的 // 刪掉、改成你要的句子
   },
+  {
+    name: '迷茫的汪汪',
+    url: 'https://blog.peterqgogzq.uk/',
+    button: 'wangwang.webp', // 頭貼，圖片放在 public/friends/
+    note: '一個喜歡自己研究東西的高中牲',
+  },
   // 下面是範例，把最前面的 // 刪掉就會生效
   // 沒有按鈕圖（自動產生文字按鈕）：
   // { name: 'Example', url: 'https://example.com', note: '一句介紹' },
